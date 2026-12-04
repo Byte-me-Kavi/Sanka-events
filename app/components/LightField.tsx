@@ -45,7 +45,7 @@ export default function LightField({ className = "" }: { className?: string }) {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const warm = makeSprite("rgba(255,241,207,0.95)", "rgba(255,206,140,0.26)", "rgba(255,190,120,0)");
-    const rose = makeSprite("rgba(255,214,232,0.95)", "rgba(214,63,124,0.3)", "rgba(214,63,124,0)");
+    const rose = makeSprite("rgba(255,236,200,0.95)", "rgba(240,180,80,0.28)", "rgba(240,180,80,0)");
 
     let W = 0;
     let H = 0;

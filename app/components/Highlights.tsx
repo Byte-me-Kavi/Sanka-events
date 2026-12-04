@@ -3,10 +3,11 @@
 import { CaretLeft, CaretRight, Play } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { photos, videos, type Video } from "../content";
+import { editions, photos, videos, type Photo, type Video } from "../content";
 import Lightbox from "./Lightbox";
 
 const SLIDE_MS = 5200;
+const nights = editions.filter((e) => (e.photos?.length ?? 0) > 0);
 
 function VideoCard({ v }: { v: Video }) {
   const [playing, setPlaying] = useState(false);
@@ -60,6 +61,18 @@ export default function Highlights() {
   const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [lb, setLb] = useState<number | null>(null);
+  // the strip under the reel: the reel's own photos, or every photo from one night
+  const [night, setNight] = useState<string | null>(null);
+  const stripItems: Photo[] = night ? (editions.find((e) => e.id === night)?.photos ?? []) : photos;
+  const [lbItems, setLbItems] = useState<Photo[]>(photos);
+  const [lbTitle, setLbTitle] = useState("Highlights");
+  const nightEd = night ? editions.find((e) => e.id === night) : undefined;
+  const stripTitle = nightEd ? `Snehaye Nagaraya ${nightEd.number}, ${nightEd.city}` : "Highlights";
+  const openLb = (items: Photo[], i: number, title = "Highlights") => {
+    setLbItems(items);
+    setLbTitle(title);
+    setLb(i);
+  };
   const reel = useRef<HTMLDivElement>(null);
   const swipeX = useRef<number | null>(null);
 
@@ -79,6 +92,10 @@ export default function Highlights() {
   }, [running, index]);
 
   const closeLb = useCallback(() => setLb(null), []);
+  const near = (i: number) => {
+    const d = Math.abs(i - index);
+    return d <= 1 || d === photos.length - 1;
+  };
 
   return (
     <section className="highlights" id="highlights" aria-labelledby="highlights-title">
@@ -119,12 +136,21 @@ export default function Highlights() {
           <button
             key={p.src}
             className={`reel-slide${i === index ? " is-on" : ""}`}
-            onClick={() => setLb(i)}
+            onClick={() => openLb(photos, i)}
             tabIndex={i === index ? 0 : -1}
             aria-hidden={i !== index}
             aria-label={`Open photo: ${p.alt}`}
           >
-            <Image src={p.src} alt={p.alt} fill sizes="(max-width: 820px) 100vw, 1200px" />
+            {/* only the current slide and its neighbours load; the rest wait their turn */}
+            {near(i) && (
+              <Image
+                src={p.src}
+                alt={p.alt}
+                fill
+                sizes="(max-width: 820px) 100vw, 1200px"
+                style={p.pos ? { objectPosition: p.pos } : undefined}
+              />
+            )}
           </button>
         ))}
         <p className="reel-caption" key={index}>
@@ -140,10 +166,25 @@ export default function Highlights() {
         </div>
       </div>
 
-      <ul className="strip" aria-label="All photos">
-        {photos.map((p, i) => (
+      <div className="strip-nights" role="group" aria-label="Show photos from">
+        <button aria-pressed={night === null} onClick={() => setNight(null)}>
+          Highlights
+        </button>
+        {nights.map((e) => (
+          <button key={e.id} aria-pressed={night === e.id} onClick={() => setNight(e.id)}>
+            {e.number}
+            <span>{e.city}</span>
+          </button>
+        ))}
+      </div>
+      <ul className="strip" aria-label={night ? `Photos from Snehaye Nagaraya ${night}.0` : "Highlight photos"}>
+        {stripItems.map((p, i) => (
           <li key={p.src}>
-            <button className={i === index ? "is-on" : undefined} onClick={() => setLb(i)} aria-label={`Open photo: ${p.alt}`}>
+            <button
+              className={!night && i === index ? "is-on" : undefined}
+              onClick={() => openLb(stripItems, i, stripTitle)}
+              aria-label={`Open photo: ${p.alt}`}
+            >
               <Image src={p.src} alt="" fill sizes="160px" />
             </button>
           </li>
@@ -164,9 +205,9 @@ export default function Highlights() {
           </p>
         </div>
       </div>
-      <p className="gallery-credit">Concert photography by Vidula Shishan, Global Image.</p>
+      <p className="gallery-credit">Concert photography by Vidula Shishan and Asitha Rathnayake, Global Image.</p>
 
-      <Lightbox items={photos} index={lb} onIndex={setLb} onClose={closeLb} />
+      <Lightbox items={lbItems} index={lb} title={lbTitle} onIndex={setLb} onClose={closeLb} />
     </section>
   );
 }

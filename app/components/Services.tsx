@@ -70,8 +70,8 @@ export default function Services() {
 
   return (
     <section className="services" id="services" aria-labelledby="services-title">
-      <header className="section-head">
-        <h2 id="services-title">Everything behind the night</h2>
+      <header className="section-head services-head">
+        <h1 id="services-title">Everything behind the night</h1>
         <p>
           The crew that builds Snehaye Nagaraya is available for your wedding, concert or corporate event. Book one
           service or the whole production.
@@ -89,31 +89,31 @@ export default function Services() {
           >
             <defs>
               <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FFF1CF" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#FFF1CF" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F2F0EB" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#F2F0EB" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="beamRose" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#D63F7C" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#D63F7C" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F0B450" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#F0B450" stopOpacity="0" />
               </linearGradient>
               <radialGradient id="floorGlow" cx="50%" cy="0%" r="70%">
-                <stop offset="0%" stopColor="#D63F7C" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#D63F7C" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F0B450" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#F0B450" stopOpacity="0" />
               </radialGradient>
               <pattern id="pixelGrid" width="5" height="5" patternUnits="userSpaceOnUse">
                 <path d="M0 0.4H5M0.4 0V5" stroke="#000" strokeWidth="1.2" />
               </pattern>
               <radialGradient id="ledRose">
-                <stop offset="0%" stopColor="#D63F7C" />
-                <stop offset="100%" stopColor="#D63F7C" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F0B450" />
+                <stop offset="100%" stopColor="#F0B450" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="ledGold">
-                <stop offset="0%" stopColor="#C9A25A" />
-                <stop offset="100%" stopColor="#C9A25A" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F0B450" />
+                <stop offset="100%" stopColor="#F0B450" stopOpacity="0" />
               </radialGradient>
               <radialGradient id="ledViolet">
-                <stop offset="0%" stopColor="#7B3FD6" />
-                <stop offset="100%" stopColor="#7B3FD6" stopOpacity="0" />
+                <stop offset="0%" stopColor="#F2F0EB" />
+                <stop offset="100%" stopColor="#F2F0EB" stopOpacity="0" />
               </radialGradient>
               <clipPath id="ledClip">
                 <rect x="180" y="92" width="280" height="170" />
@@ -124,7 +124,7 @@ export default function Services() {
             <g data-layer="led event" className="layer layer--led">
               <rect x="176" y="88" width="288" height="178" rx="2" className="led-frame" />
               <g clipPath="url(#ledClip)">
-                <rect x="180" y="92" width="280" height="170" fill="#1a0b22" />
+                <rect x="180" y="92" width="280" height="170" fill="#141418" />
                 <g className="led-content">
                   <ellipse cx="200" cy="150" rx="120" ry="85" fill="url(#ledRose)" />
                   <ellipse cx="330" cy="210" rx="140" ry="80" fill="url(#ledGold)" />

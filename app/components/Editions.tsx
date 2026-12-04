@@ -4,14 +4,21 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import Image from "next/image";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { editions, voices, type Edition } from "../content";
+import { cutout, editions, voices, type Edition } from "../content";
 import City from "./City";
 import HoverColor from "./HoverColor";
 import LightField from "./LightField";
-import Lightbox, { type LightboxItem } from "./Lightbox";
+import Lightbox, { GRID, type LightboxItem } from "./Lightbox";
 
 const citySi: Record<string, string> = { Kandy: "මහනුවර", Colombo: "කොළඹ" };
 const voiceByName = new Map(voices.map((v) => [v.name, v]));
+const MOMENTS = 4; // photo thumbnails shown per night; the last one opens the rest
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
 
 // Two-row poster layouts (left/top/width in % of the poster), back row first
 const layouts: Record<number, [number, number, number][]> = {
@@ -40,7 +47,7 @@ function EditionPoster({ e }: { e: Edition }) {
                 className="poster-face"
                 style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, zIndex: top > 15 ? 2 : 1, "--i": i } as React.CSSProperties}
               >
-                <Image src={`/images/cut/bw/${v.cut}.png`} alt="" fill sizes="240px" />
+                <Image src={cutout(v.cut)} alt="" fill unoptimized />
               </span>
             );
           })}
@@ -74,19 +81,17 @@ function Chapter({
   index: number;
   active: boolean;
   horizontal: boolean;
-  onPhoto: (photos: LightboxItem[], i: number) => void;
+  onPhoto: (photos: LightboxItem[], i: number, title: string) => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.25 });
   const on = horizontal ? active : seen;
-  const lineup = e.lineup.map((n) => voiceByName.get(n)).filter((v) => v !== undefined);
-  const items: LightboxItem[] = (e.photos ?? []).map((src, i) => ({
-    src,
-    alt: `Snehaye Nagaraya ${e.number}, photo ${i + 1}`,
-    caption: `Snehaye Nagaraya ${e.number}, ${e.venue}`,
-    w: 1280,
-    h: 853,
-  }));
+  // artists without a portrait yet still get named, with their initials in the circle
+  const lineup = e.lineup.map((name) => ({ name, v: voiceByName.get(name) }));
+  const items: LightboxItem[] = e.photos ?? [];
+  const shown = items.slice(0, MOMENTS);
+  const more = items.length - shown.length;
+  const galleryTitle = `Snehaye Nagaraya ${e.number}, ${e.city}`;
 
   return (
     <article
@@ -135,13 +140,19 @@ function Chapter({
 
         {lineup.length > 0 && (
           <ul className="chapter-lineup" aria-label="On stage">
-            {lineup.map((v, i) => (
-              <li key={v.name} style={{ "--i": i } as React.CSSProperties}>
-                <span className="chapter-face">
-                  <Image src={`/images/cut/bw/${v.cut}.png`} alt="" fill sizes="96px" className="face-bw" />
-                  <HoverColor src={`/images/cut/color/${v.cut}.png`} sizes="96px" className="face-color" within="li" />
+            {lineup.map(({ name, v }, i) => (
+              <li key={name} style={{ "--i": i } as React.CSSProperties}>
+                <span className={`chapter-face${v ? "" : " chapter-face--initials"}`} aria-hidden={!v || undefined}>
+                  {v ? (
+                    <>
+                      <Image src={cutout(v.cut, "bw", "thumb")} alt="" fill unoptimized className="face-bw" />
+                      <HoverColor src={cutout(v.cut, "color", "thumb")} className="face-color" within="li" />
+                    </>
+                  ) : (
+                    initials(name)
+                  )}
                 </span>
-                <span className="chapter-face-name">{v.name}</span>
+                <span className="chapter-face-name">{name}</span>
               </li>
             ))}
           </ul>
@@ -149,14 +160,29 @@ function Chapter({
 
         {items.length > 0 && (
           <ul className="chapter-moments" aria-label="Photos from this night">
-            {items.map((p, i) => (
-              <li key={p.src}>
-                <button onClick={() => onPhoto(items, i)} aria-label={`Open ${p.alt}`}>
-                  <Image src={p.src} alt="" fill sizes="140px" />
-                </button>
-              </li>
-            ))}
+            {shown.map((p, i) => {
+              const last = i === shown.length - 1 && more > 0;
+              return (
+                <li key={p.src}>
+                  <button
+                    onClick={() => onPhoto(items, last ? GRID : i, galleryTitle)}
+                    aria-label={last ? `Open all ${items.length} photos from this night` : `Open ${p.alt}`}
+                  >
+                    <Image src={p.src} alt="" fill sizes="140px" />
+                    {last && <span className="chapter-more">+{more + 1}</span>}
+                  </button>
+                </li>
+              );
+            })}
           </ul>
+        )}
+        {items.length > 1 && (
+          <button type="button" className="chapter-gallery" onClick={() => onPhoto(items, GRID, galleryTitle)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+            </svg>
+            See all {items.length} photos
+          </button>
         )}
       </div>
     </article>
@@ -235,7 +261,11 @@ export default function Editions() {
   const [horizontal, setHorizontal] = useState(false);
   const horizontalRef = useRef(false);
   const [active, setActive] = useState(0);
-  const [lb, setLb] = useState<{ items: LightboxItem[]; i: number | null }>({ items: [], i: null });
+  const [lb, setLb] = useState<{ items: LightboxItem[]; i: number | null; title: string }>({
+    items: [],
+    i: null,
+    title: "",
+  });
   const stops = editions.length + 2; // intro, nights, gate
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
@@ -290,7 +320,10 @@ export default function Editions() {
     window.scrollTo({ top: top + (distance.current * stop) / (stops - 1), behavior: "smooth" });
   };
 
-  const openPhoto = useCallback((items: LightboxItem[], i: number) => setLb({ items, i }), []);
+  const openPhoto = useCallback(
+    (items: LightboxItem[], i: number, title: string) => setLb({ items, i, title }),
+    [],
+  );
   const closePhoto = useCallback(() => setLb((s) => ({ ...s, i: null })), []);
 
   const night = active >= 1 && active <= editions.length ? editions[active - 1] : null;
@@ -421,7 +454,13 @@ export default function Editions() {
         </div>
       </div>
 
-      <Lightbox items={lb.items} index={lb.i} onIndex={(i) => setLb((s) => ({ ...s, i }))} onClose={closePhoto} />
+      <Lightbox
+        items={lb.items}
+        index={lb.i}
+        title={lb.title}
+        onIndex={(i) => setLb((s) => ({ ...s, i }))}
+        onClose={closePhoto}
+      />
     </section>
   );
 }

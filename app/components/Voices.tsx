@@ -3,11 +3,11 @@
 import { useInView } from "motion/react";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { voices } from "../content";
+import { cutout, voices } from "../content";
 import HoverColor from "./HoverColor";
 
-// Rows of 4 legends, 3 headliners, 4 new voices: 11 tiles on a 12-column grid, no empty cells.
-const span = (i: number) => (i < 4 ? "tile--3" : i < 7 ? "tile--4" : "tile--3");
+// Two rows of 4 and a row of 3: 11 tiles on a 12-column grid, no empty cells.
+const span = (i: number) => (i < 8 ? "tile--3" : "tile--4");
 
 export default function Voices() {
   const grid = useRef<HTMLUListElement>(null);
@@ -42,8 +42,8 @@ export default function Voices() {
           <li key={v.name} className={`tile ${span(i)}`} style={{ "--i": i } as React.CSSProperties}>
             <div className="tile-stage" aria-hidden="true">
               <span className="tile-beam" />
-              <Image src={`/images/cut/bw/${v.cut}.png`} alt="" fill sizes="(max-width: 820px) 50vw, 25vw" className="tile-bw" />
-              <HoverColor src={`/images/cut/color/${v.cut}.png`} sizes="25vw" className="tile-color" within=".tile" />
+              <Image src={cutout(v.cut)} alt="" fill unoptimized className="tile-bw" />
+              <HoverColor src={cutout(v.cut, "color")} className="tile-color" within=".tile" />
             </div>
             <div className="tile-info">
               <h3>{v.name}</h3>

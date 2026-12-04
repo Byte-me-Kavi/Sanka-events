@@ -81,7 +81,7 @@ function buildCity(canvas: HTMLCanvasElement, dpr: number) {
   };
 
   // back layer: the Lotus Tower and the heart tower
-  g.fillStyle = "#1c0e28";
+  g.fillStyle = "#1b1e2a";
   const lx = W * (W < 700 ? 0.22 : 0.27);
   const top = H - cityH * 1.25;
   g.beginPath();
@@ -114,8 +114,8 @@ function buildCity(canvas: HTMLCanvasElement, dpr: number) {
         hearts.push({ x: hx - tw / 2 + 6 * s + c * cw + cw * 0.2, y: H - th + 12 * s + r * 10 * s, w: cw * 0.6, h: 5 * s, d: Math.hypot(u, v) });
     }
 
-  layer("#1c0e28", 0.45, 0.85, 0.12, false, 4);
-  layer("#050208", 0.2, 0.55, 0.22, true, 6);
+  layer("#1b1e2a", 0.45, 0.85, 0.12, false, 4);
+  layer("#040507", 0.2, 0.55, 0.22, true, 6);
 
   // shuffle so windows switch on scattered across the whole city
   for (let i = windows.length - 1; i > 0; i--) {
@@ -286,18 +286,18 @@ export default function Loader() {
             for (let i = 0; i < litCount; i++) {
               const w = city.windows[i];
               ctx.globalAlpha = w.a * Math.min(1, (litCount - i) / 40);
-              ctx.fillStyle = w.warm ? "#ffecc8" : "#e8c9ff";
+              ctx.fillStyle = w.warm ? "#ffecc8" : "#dfe4f0";
               ctx.fillRect(w.x, w.y, w.w, w.h);
             }
             if (!glow) {
               glow = ctx.createRadialGradient(city.lotus.x, city.lotus.y, 0, city.lotus.x, city.lotus.y, 90);
-              glow.addColorStop(0, "rgba(214,63,124,0.7)");
-              glow.addColorStop(1, "rgba(214,63,124,0)");
+              glow.addColorStop(0, "rgba(240,180,80,0.6)");
+              glow.addColorStop(1, "rgba(240,180,80,0)");
             }
             ctx.globalAlpha = 0.2 + p * 0.8;
             ctx.fillStyle = glow;
             ctx.fillRect(city.lotus.x - 90, city.lotus.y - 90, 180, 180);
-            ctx.fillStyle = "#ff5c93";
+            ctx.fillStyle = "#f0b450";
             for (const h of city.hearts) {
               ctx.globalAlpha = Math.min(1, Math.max(0, f * 1.6 - h.d * 0.5));
               ctx.fillRect(h.x, h.y, h.w, h.h);

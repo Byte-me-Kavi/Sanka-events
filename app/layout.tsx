@@ -24,10 +24,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "SANKA | Snehaye Nagaraya, the City of Love",
   description:
-    "SANKA presents Snehaye Nagaraya, the City of Love: four sold-out concerts in Kandy and Colombo with the legends of Sinhala song. Plus wedding and event management, stage, sound, lighting, bands and LED walls.",
+    "SANKA presents Snehaye Nagaraya, the City of Love: six sold-out concerts in Kandy and Colombo with the legends of Sinhala song. Plus wedding and event management, stage, sound, lighting, bands and LED walls.",
   openGraph: {
     title: "Snehaye Nagaraya, the City of Love",
-    description: "Four sold-out nights in Kandy and Colombo. Presented by SANKA.",
+    description: "Six sold-out nights in Kandy and Colombo. Presented by SANKA.",
     images: ["/images/crowd-1.jpg"],
   },
 };

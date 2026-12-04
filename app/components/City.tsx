@@ -21,9 +21,9 @@ type Layer = {
 };
 
 const SPECS = [
-  { depth: 0.35, color: "#1d1030", minH: 0.42, maxH: 0.82, win: "236,200,255", lit: 0.1, a: [0.12, 0.4], s: 0.62 },
-  { depth: 0.65, color: "#0f0718", minH: 0.3, maxH: 0.74, win: "255,222,170", lit: 0.17, a: [0.3, 0.8], s: 0.85 },
-  { depth: 1, color: "#030105", minH: 0.16, maxH: 0.46, win: "255,236,200", lit: 0.24, a: [0.45, 1], s: 1.1 },
+  { depth: 0.35, color: "#1b1e2a", minH: 0.42, maxH: 0.82, win: "205,212,232", lit: 0.1, a: [0.12, 0.4], s: 0.62 },
+  { depth: 0.65, color: "#0f1119", minH: 0.3, maxH: 0.74, win: "255,222,170", lit: 0.17, a: [0.3, 0.8], s: 0.85 },
+  { depth: 1, color: "#040507", minH: 0.16, maxH: 0.46, win: "255,236,200", lit: 0.24, a: [0.45, 1], s: 1.1 },
 ];
 
 function prng(seed: number) {
@@ -253,22 +253,21 @@ export default function City({
         for (const k of L.twinkles) {
           const a = k.speed < 0 ? (Math.sin(t * 3 + k.phase) > 0.6 ? 1 : 0.15) : 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * k.speed + k.phase));
           ctx.globalAlpha = on * a;
-          ctx.fillStyle = k.speed < 0 ? "#ff4d6d" : `rgb(${spec.win})`;
+          ctx.fillStyle = k.speed < 0 ? "#f0b450" : `rgb(${spec.win})`;
           ctx.fillRect(k.x + ox, k.y + oy, k.w, k.h);
         }
 
         for (const m of L.marks) {
           if (m.kind === "lotus") {
-            // the Lotus Tower's lights cycle slowly between rose and gold
-            const mix = 0.5 + 0.5 * Math.sin(t * 0.5);
-            const r = Math.round(214 + (242 - 214) * mix);
-            const g = Math.round(63 + (196 - 63) * mix);
-            const b = Math.round(124 + (107 - 124) * mix);
+            // the Lotus Tower's lights breathe slowly in the site's one accent colour
+            const r = 240;
+            const g = 180;
+            const b = 80;
             const cx = m.x + ox;
             const cy = m.y + oy;
             const R = 150 * m.s;
             const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-            grd.addColorStop(0, `rgba(${r},${g},${b},0.75)`);
+            grd.addColorStop(0, `rgba(${r},${g},${b},${0.45 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.5))})`);
             grd.addColorStop(0.35, `rgba(${r},${g},${b},0.25)`);
             grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
             ctx.globalAlpha = on;
@@ -283,14 +282,14 @@ export default function City({
             const reveal = Math.min(1, Math.max(0, (elapsed - 1500 - hw.d * 600) / 500));
             const pulse = 0.75 + 0.25 * Math.sin(t * 2.2 - hw.d * 1.5);
             ctx.globalAlpha = reveal * pulse;
-            ctx.fillStyle = "#ff5c93";
+            ctx.fillStyle = "#f0b450";
             ctx.fillRect(hw.x + ox, hw.y + oy, hw.w, hw.h);
           }
           const hx = L.hearts.reduce((s, h) => s + h.x, 0) / L.hearts.length + ox;
           const hy = L.hearts.reduce((s, h) => s + h.y, 0) / L.hearts.length + oy;
           const grd = ctx.createRadialGradient(hx, hy, 0, hx, hy, 90);
-          grd.addColorStop(0, "rgba(255,92,147,0.35)");
-          grd.addColorStop(1, "rgba(255,92,147,0)");
+          grd.addColorStop(0, "rgba(240,180,80,0.32)");
+          grd.addColorStop(1, "rgba(240,180,80,0)");
           ctx.globalAlpha = Math.min(1, Math.max(0, (elapsed - 2200) / 800));
           ctx.fillStyle = grd;
           ctx.fillRect(hx - 90, hy - 90, 180, 180);
@@ -388,7 +387,7 @@ function drawLotus(g: CanvasRenderingContext2D, lights: CanvasRenderingContext2D
   g.fill();
   g.fillRect(cx - 1.5 * s, top - 40 * s, 3 * s, 60 * s);
   // outline light on the bud
-  lights.strokeStyle = "rgba(255,214,232,0.55)";
+  lights.strokeStyle = "rgba(242,240,235,0.45)";
   lights.lineWidth = 1.2 * s;
   lights.beginPath();
   lights.moveTo(cx, by + 66 * s);
@@ -396,8 +395,8 @@ function drawLotus(g: CanvasRenderingContext2D, lights: CanvasRenderingContext2D
   lights.bezierCurveTo(cx + 34 * s, by + 14 * s, cx + 40 * s, by + 50 * s, cx, by + 66 * s);
   lights.stroke();
   const rim = lights.createLinearGradient(0, top, 0, H);
-  rim.addColorStop(0, "rgba(255,120,170,0.75)");
-  rim.addColorStop(1, "rgba(255,120,170,0.15)");
+  rim.addColorStop(0, "rgba(240,180,80,0.7)");
+  rim.addColorStop(1, "rgba(240,180,80,0.12)");
   lights.strokeStyle = rim;
   lights.lineWidth = 1.2 * s;
   lights.beginPath();

@@ -8,6 +8,8 @@ export const contact = {
   facebookUrl: "https://www.facebook.com/", // VERIFY: replace with the SANKA / Snehaye Nagaraya page
 };
 
+export type Photo = { src: string; alt: string; caption: string; w: number; h: number; pos?: string };
+
 export type Edition = {
   id: string;
   number: string;
@@ -21,36 +23,79 @@ export type Edition = {
   imageAlt?: string;
   note: string;
   story: string;
-  photos?: string[];
+  photos?: Photo[];
 };
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// Photos from one night. Files live in /images/nights/<night>/NN.jpg.
+// Nights 2.0 to 6.0 only have small (206px) copies so far: drop full-size files in with the same names
+// and update w/h here to sharpen them everywhere.
+function shots(night: string, venue: string, files: (number | [number, number, number])[]): Photo[] {
+  return files.map((f, i) => {
+    const [n, w, h] = typeof f === "number" ? [f, 206, 206] : f;
+    return {
+      src: `/images/nights/${night}/${pad(n)}.jpg`,
+      alt: `Snehaye Nagaraya ${night}.0 at ${venue}, photo ${i + 1}`,
+      caption: `Snehaye Nagaraya ${night}.0, ${venue}`,
+      w,
+      h,
+    };
+  });
+}
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+const crowd = (n: number, alt: string): Photo => ({
+  src: `/images/crowd-${n}.jpg`,
+  alt,
+  caption: "Snehaye Nagaraya 1.0, Dharmaraja College, Kandy",
+  w: 1280,
+  h: 853,
+});
+const wide = (n: number): [number, number, number] => [n, 1600, 1066];
+const tall = (n: number): [number, number, number] => [n, 1066, 1600];
+const kandy1 = "Dharmaraja College, Kandy";
+
+export const nightOnePhotos: Photo[] = [
+  crowd(1, "Phone lights across the Dharmaraja College hall during a ballad"),
+  ...shots("1", kandy1, [wide(2)]),
+  crowd(4, "The Kandy crowd singing along with phone lights raised"),
+  ...shots("1", kandy1, [wide(3), tall(6)]),
+  crowd(3, "A full house at the Dharmaraja College Auditorium"),
+  ...shots("1", kandy1, [wide(4), tall(7), tall(8), wide(5), tall(9)]),
+  crowd(2, "The front rows at Snehaye Nagaraya 1.0"),
+  ...shots("1", kandy1, [tall(10), tall(11), tall(12), tall(13), tall(14), 15]),
+];
 
 export const editions: Edition[] = [
   {
     id: "1",
     number: "1.0",
     title: "Snehaye Nagaraya",
-    date: "21 March 2025", // VERIFY year
+    date: "21 March 2025",
     city: "Kandy",
     venue: "Dharmaraja College Auditorium",
-    lineup: ["Suneera Sumanga", "Gangadara", "Mihiran", "Yasas Medagedara", "Yashodha Medagedara"],
-    note: "Where it started: a Kandy night of young romantic voices.",
+    lineup: ["Amarasiri Peiris", "Kasun Kalhara", "Suneera Sumanga", "Mihiran", "Gangadara", "Siyumini"],
+    image: "/images/nights/1/01.jpg",
+    imageAlt: "Snehaye Nagaraya 1.0 poster marked officially sold out",
+    note: "Where it started: a sold-out Kandy night at Dharmaraja College.",
     story:
-      "Snehaye Nagaraya began in Kandy. The first night brought together a new generation of romantic voices, from Derana Dream Star winner Suneera Sumanga to singer and composer Yasas Medagedara.",
+      "Snehaye Nagaraya began in Kandy. Amarasiri Peiris and Kasun Kalhara shared the Dharmaraja College stage with a new generation of romantic voices: Suneera Sumanga, Mihiran, Gangadara and Siyumini.",
+    photos: nightOnePhotos,
   },
   {
     id: "2",
     number: "2.0",
     title: "Snehaye Nagaraya",
+    subtitle: "Legend Edition",
     date: "13 December 2025",
     city: "Colombo",
     venue: "Musaeus College Auditorium",
     lineup: ["Amarasiri Peiris", "Kasun Kalhara", "Sunil Edirisinghe", "Karunarathna Divulgane", "Shashika Nisansala"],
-    image: "/images/crowd-4.jpg",
-    imageAlt: "A packed Musaeus College Auditorium with phone lights raised",
     note: "The first Snehaye Nagaraya in Colombo, and a full house at Musaeus College.",
     story:
       "The series came to Colombo for the first time. Three legends of Sinhala song shared the Musaeus College stage with Kasun Kalhara and Shashika Nisansala, in front of a hall lit up with phone lights.",
-    photos: ["/images/crowd-1.jpg", "/images/crowd-3.jpg", "/images/crowd-2.jpg"],
+    photos: shots("2", "Musaeus College, Colombo", range(3, 12)),
   },
   {
     id: "3",
@@ -66,35 +111,79 @@ export const editions: Edition[] = [
     note: "Four legends of Sinhala song on one bill, with Suneera Sumanga for the new generation.",
     story:
       "A night built around the legends. Sunil Edirisinghe, T.M. Jayarathne, Amarasiri Peiris and Karunarathna Divulgane on one bill, with Suneera Sumanga carrying the songs to a new generation.",
+    photos: shots("3", "Musaeus College, Colombo", range(3, 21)),
   },
   {
     id: "4",
     number: "4.0",
     title: "Snehaye Nagaraya",
+    subtitle: "Legend Edition",
     date: "4 July 2026",
     city: "Kandy",
     venue: "NICD Auditorium, Polgolla",
-    lineup: [], // VERIFY: add the 4.0 lineup
+    lineup: [], // VERIFY: add the 4.0 lineup (poster in /images/nights/4/01.jpg)
     note: "Back to Kandy, this time at the NICD Auditorium in Polgolla.",
     story: "Snehaye Nagaraya returned to Kandy for a second night, this time at the NICD Auditorium in Polgolla, and filled the hall again.",
+    photos: shots("4", "NICD Auditorium, Kandy", range(2, 17)),
+  },
+  {
+    id: "5",
+    number: "5.0",
+    title: "Snehaye Nagaraya",
+    subtitle: "Legend Edition",
+    date: "29 November 2026",
+    city: "Colombo",
+    venue: "Musaeus College Auditorium",
+    lineup: [], // VERIFY: add the 5.0 lineup (posters in /images/nights/5/)
+    note: "The Legend Edition back at Musaeus College, Colombo.",
+    story: "The fifth night took the Legend Edition back to the Musaeus College Auditorium in Colombo, and sold out again.",
+    photos: shots("5", "Musaeus College, Colombo", [1, 2]),
+  },
+  {
+    id: "6",
+    number: "6.0",
+    title: "Snehaye Nagaraya",
+    subtitle: "Legend Edition",
+    date: "24 October 2026",
+    city: "Kandy",
+    venue: "NICD Auditorium, Polgolla",
+    lineup: ["Sunil Edirisinghe", "Rookantha Gunathilake", "Kasun Kalhara", "Amarasiri Peiris"],
+    image: "/images/nights/6/01.jpg",
+    imageAlt: "Snehaye Nagaraya 6.0 Legend Edition poster",
+    note: "Four voices under one Kandy moon at the NICD Auditorium.",
+    story:
+      "Sunil Edirisinghe, Rookantha Gunathilake, Kasun Kalhara and Amarasiri Peiris together in Kandy, at the NICD Auditorium in Polgolla. Every seat, from balcony to VVIP, was taken.",
+    photos: shots("6", "NICD Auditorium, Kandy", [[1, 1255, 1600], 2]),
   },
 ];
 
-// image: original photo, cut: background-removed portrait name in /images/cut/{bw,color}/
-export type Voice = { name: string; known: string; editions: string[]; image: string; cut: string };
+const numberWords = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+/** "Six", "Seven"... for copy that counts the nights */
+export const nightsInWords = (() => {
+  const w = numberWords[editions.length] ?? String(editions.length);
+  return w[0].toUpperCase() + w.slice(1);
+})();
+
+// cut: background-removed portrait, stored as /images/cut/{bw,color}/<cut>.webp (560px)
+// with 192px copies in /images/cut/thumb/{bw,color}/ for small faces.
+export type Voice = { name: string; known: string; editions: string[]; cut: string };
+
+/** Path to an artist's cut-out portrait. These are pre-sized WebP files, so render them `unoptimized`. */
+export const cutout = (cut: string, tone: "bw" | "color" = "bw", size: "full" | "thumb" = "full") =>
+  size === "thumb" ? `/images/cut/thumb/${tone}/${cut}.webp` : `/images/cut/${tone}/${cut}.webp`;
 
 export const voices: Voice[] = [
-  { name: "Amarasiri Peiris", known: "The voice behind Snehaye Nagarayai", editions: ["2.0", "3.0"], image: "/images/artists/amarasiri.jpg", cut: "amarasiri" },
-  { name: "Sunil Edirisinghe", known: "Master of melody", editions: ["2.0", "3.0"], image: "/images/artists/sunil.jpg", cut: "sunil" },
-  { name: "T.M. Jayarathne", known: "Vocalist and violinist", editions: ["3.0"], image: "/images/artists/tm.jpg", cut: "tm" },
-  { name: "Karunarathna Divulgane", known: "Classical virtuoso", editions: ["2.0", "3.0"], image: "/images/artists/karunarathna.jpg", cut: "karunarathna" },
-  { name: "Kasun Kalhara", known: "Contemporary icon", editions: ["2.0"], image: "/images/artists/kasun.jpg", cut: "kasun" },
-  { name: "Shashika Nisansala", known: "Voice of the youth", editions: ["2.0"], image: "/images/artists/shashika.jpg", cut: "shashika" },
-  { name: "Suneera Sumanga", known: "Derana Dream Star winner", editions: ["1.0", "3.0"], image: "/images/artists/suneera.jpg", cut: "suneera" },
-  { name: "Yasas Medagedara", known: "Singer, composer and music director", editions: ["1.0"], image: "/images/artists/yasas.jpg", cut: "yasas" },
-  { name: "Yashodha Medagedara", known: "Vocalist", editions: ["1.0"], image: "/images/artists/yashodha.jpg", cut: "yashodha" },
-  { name: "Gangadara", known: "Vocalist", editions: ["1.0"], image: "/images/artists/gangadara.jpg", cut: "gangadara" },
-  { name: "Mihiran", known: "Vocalist", editions: ["1.0"], image: "/images/artists/mihiran.jpg", cut: "mihiran" },
+  { name: "Amarasiri Peiris", known: "The voice and violin behind Snehaye Nagarayai", editions: ["1.0", "2.0", "3.0", "6.0"], cut: "amarasiri" },
+  { name: "Sunil Edirisinghe", known: "Master of melody", editions: ["2.0", "3.0", "6.0"], cut: "sunil" },
+  { name: "Rookantha Gunathilake", known: "Singer and composer", editions: ["6.0"], cut: "rookantha" },
+  { name: "T.M. Jayarathne", known: "Vocalist", editions: ["3.0"], cut: "tm" },
+  { name: "Karunarathna Divulgane", known: "Classical virtuoso", editions: ["2.0", "3.0"], cut: "karunarathna" },
+  { name: "Kasun Kalhara", known: "Contemporary icon", editions: ["1.0", "2.0", "6.0"], cut: "kasun" },
+  { name: "Shashika Nisansala", known: "Voice of the youth", editions: ["2.0"], cut: "shashika" },
+  { name: "Suneera Sumanga", known: "Derana Dream Star winner", editions: ["1.0", "3.0"], cut: "suneera" },
+  { name: "Gangadara", known: "Vocalist", editions: ["1.0"], cut: "gangadara" },
+  { name: "Mihiran", known: "Vocalist", editions: ["1.0"], cut: "mihiran" },
+  { name: "Siyumini", known: "Vocalist", editions: ["1.0"], cut: "siyumini" },
 ];
 
 export type Service = { id: string; name: string; blurb: string };
@@ -109,17 +198,17 @@ export const services: Service[] = [
   { id: "led", name: "LED walls", blurb: "High-brightness LED screens for stage backdrops, live feeds and visuals." },
 ];
 
-export type Photo = { src: string; alt: string; caption: string; w: number; h: number };
-
-// Photos for the highlights reel and the photo strip under it
+// Full-size photos for the highlights reel (only 1.0 has full-size files so far)
 export const photos: Photo[] = [
-  { src: "/images/crowd-1.jpg", alt: "Phone lights across the hall during a ballad", caption: "Snehaye Nagaraya 2.0, the hall lights up", w: 1280, h: 853 },
-  { src: "/images/crowd-4.jpg", alt: "The crowd singing along with lights raised", caption: "Snehaye Nagaraya 2.0, singing every word", w: 1280, h: 853 },
-  { src: "/images/stage-sunil.jpg", alt: "Sunil Edirisinghe on stage", caption: "Sunil Edirisinghe", w: 1280, h: 796 },
-  { src: "/images/crowd-3.jpg", alt: "A full house in the stalls and balcony", caption: "Snehaye Nagaraya 2.0, full from stalls to balcony", w: 1280, h: 853 },
-  { src: "/images/stage-shashika.jpg", alt: "Shashika Nisansala singing", caption: "Shashika Nisansala", w: 720, h: 808 },
-  { src: "/images/crowd-2.jpg", alt: "Audience listening in the front rows", caption: "Snehaye Nagaraya 2.0, the front rows", w: 1280, h: 853 },
-  { src: "/images/stage-kasun.jpg", alt: "Kasun Kalhara on stage", caption: "Kasun Kalhara", w: 959, h: 959 },
+  nightOnePhotos[0],
+  nightOnePhotos[1],
+  nightOnePhotos[2],
+  nightOnePhotos[3],
+  { ...nightOnePhotos[4], pos: "50% 22%" },
+  nightOnePhotos[5],
+  nightOnePhotos[6],
+  { ...nightOnePhotos[7], pos: "50% 20%" },
+  nightOnePhotos[11],
   { src: "/images/poster-3.jpg", alt: "Snehaye Nagaraya 3.0 Legend Edition poster", caption: "Snehaye Nagaraya 3.0, Legend Edition", w: 1080, h: 977 },
 ];
 

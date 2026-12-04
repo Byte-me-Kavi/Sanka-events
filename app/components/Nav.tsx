@@ -1,18 +1,40 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
 
-const links = [
-  { id: "city", label: "The city" },
-  { id: "highlights", label: "Highlights" },
-  { id: "voices", label: "Voices" },
-  { id: "services", label: "Services" },
-  { id: "contact", label: "Contact" },
+type NavLink = { href: string; label: string };
+
+// Concert sections live on the home page; services have their own page.
+const homeLinks: NavLink[] = [
+  { href: "#city", label: "The city" },
+  { href: "#highlights", label: "Highlights" },
+  { href: "#voices", label: "Voices" },
+  { href: "/services", label: "Services" },
+];
+const servicesLinks: NavLink[] = [
+  { href: "/#city", label: "Concerts" },
+  { href: "/#voices", label: "Voices" },
+  { href: "/services", label: "Services" },
 ];
 
-export default function Nav() {
+function NavA({ l, className, ...rest }: { l: NavLink; className?: string } & React.HTMLAttributes<HTMLAnchorElement>) {
+  return l.href.startsWith("#") ? (
+    <a href={l.href} className={className} {...rest}>
+      {l.label}
+    </a>
+  ) : (
+    <Link href={l.href} className={className} {...rest}>
+      {l.label}
+    </Link>
+  );
+}
+
+export default function Nav({ page = "home" }: { page?: "home" | "services" }) {
+  const links = page === "home" ? homeLinks : servicesLinks;
+  const current = page === "services" ? "/services" : "";
   const [active, setActive] = useState("");
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -26,8 +48,9 @@ export default function Nav() {
   });
 
   useEffect(() => {
-    const sections = links
-      .map((l) => document.getElementById(l.id))
+    const sections = [...links.map((l) => l.href), "#contact"]
+      .filter((h) => h.startsWith("#"))
+      .map((h) => document.getElementById(h.slice(1)))
       .filter((el): el is HTMLElement => el !== null);
     const io = new IntersectionObserver(
       (entries) => {
@@ -37,7 +60,7 @@ export default function Nav() {
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, []);
+  }, [links]);
 
   useEffect(() => {
     document.documentElement.classList.toggle("menu-open", open);
@@ -50,16 +73,18 @@ export default function Nav() {
   return (
     <>
       <header className={`nav${solid ? " is-solid" : ""}${hidden && !open ? " is-hidden" : ""}`}>
-        <a href="#top" className="nav-logo" aria-label="SANKA, back to top">
+        <Link href={page === "home" ? "#top" : "/"} className="nav-logo" aria-label="SANKA, home">
           <Image src="/images/sanka-logo.png" alt="SANKA, just for entertainment" width={674} height={241} preload />
-        </a>
-        <nav className="nav-links" aria-label="Sections">
-          {links.map((l) => (
-            <a key={l.id} href={`#${l.id}`} className={active === l.id ? "is-active" : undefined}>
-              {l.label}
-            </a>
-          ))}
+        </Link>
+        <nav className="nav-links" aria-label="Main">
+          {links.map((l) => {
+            const on = active === l.href.slice(1) || l.href === current;
+            return <NavA key={l.href} l={l} className={on ? "is-active" : undefined} aria-current={on ? "true" : undefined} />;
+          })}
         </nav>
+        <a href="#contact" className="btn btn--gold nav-cta">
+          Book SANKA
+        </a>
         <button
           className={`nav-burger${open ? " is-open" : ""}`}
           aria-expanded={open}
@@ -74,21 +99,21 @@ export default function Nav() {
 
       <div id="menu" className={`menu${open ? " is-open" : ""}`} inert={!open}>
         <nav aria-label="Menu">
-          {links.map((l, i) => (
-            <a key={l.id} href={`#${l.id}`} style={{ "--i": i } as React.CSSProperties} onClick={() => setOpen(false)}>
-              {l.label}
-            </a>
+          {[...links, { href: "#contact", label: "Book SANKA" }].map((l, i) => (
+            <NavA key={l.href} l={l} style={{ "--i": i } as React.CSSProperties} onClick={() => setOpen(false)} />
           ))}
         </nav>
       </div>
 
-      <aside className="rail" aria-hidden="true">
-        {links.map((l) => (
-          <a key={l.id} href={`#${l.id}`} tabIndex={-1} className={active === l.id ? "is-active" : undefined}>
-            <span>{l.label}</span>
-          </a>
-        ))}
-      </aside>
+      {page === "home" && (
+        <aside className="rail" aria-hidden="true">
+          {[...links.filter((l) => l.href.startsWith("#")), { href: "#contact", label: "Contact" }].map((l) => (
+            <a key={l.href} href={l.href} tabIndex={-1} className={active === l.href.slice(1) ? "is-active" : undefined}>
+              <span>{l.label}</span>
+            </a>
+          ))}
+        </aside>
+      )}
     </>
   );
 }
