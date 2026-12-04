@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   async headers() {
     // The hidden admin area: never framed by other sites (clickjacking), never cached or leaked via referrer.
     const admin = [
