@@ -181,7 +181,7 @@ export const voices: Voice[] = [
   { name: "Amarasiri Peiris", known: "The voice and violin behind Snehaye Nagarayai", editions: ["1.0", "2.0", "3.0", "6.0"], cut: "amarasiri" },
   { name: "Sunil Edirisinghe", known: "Master of melody", editions: ["2.0", "3.0", "6.0"], cut: "sunil" },
   { name: "Rookantha Gunathilake", known: "Singer and composer", editions: ["6.0"], cut: "rookantha" },
-  { name: "T.M. Jayarathne", known: "Vocalist", editions: ["3.0"], cut: "tm" },
+  { name: "T.M. Jayarathne", known: "Vocalist", editions: ["3.0"], cut: "tm-2" },
   { name: "Karunarathna Divulgane", known: "Classical virtuoso", editions: ["2.0", "3.0"], cut: "karunarathna" },
   { name: "Kasun Kalhara", known: "Contemporary icon", editions: ["1.0", "2.0", "6.0"], cut: "kasun" },
   { name: "Shashika Nisansala", known: "Voice of the youth", editions: ["2.0"], cut: "shashika" },

@@ -28,6 +28,11 @@ export default function Footer() {
             Wikimedia Commons
           </a>
           , CC BY-SA 4.0.
+          T.M. Jayarathne portrait by Anuradha Ratnaweera, from{" "}
+          <a href="https://commons.wikimedia.org/wiki/File:T._M._Jayaratna.jpg" target="_blank" rel="noopener">
+            Wikimedia Commons
+          </a>
+          , CC BY-SA 2.0, cropped.
         </p>
       </div>
     </footer>
