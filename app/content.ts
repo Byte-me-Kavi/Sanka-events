@@ -21,6 +21,8 @@ export type Edition = {
   lineup: string[];
   image?: string;
   imageAlt?: string;
+  /** "contain" shows a non-portrait poster whole, over a blurred copy of itself */
+  imageFit?: "cover" | "contain";
   note: string;
   story: string;
   photos?: Photo[];
@@ -135,6 +137,9 @@ export const editions: Edition[] = [
     city: "Colombo",
     venue: "Musaeus College Auditorium",
     lineup: [], // VERIFY: add the 5.0 lineup (posters in /images/nights/5/)
+    image: "/images/nights/5/01.jpg",
+    imageAlt: "Snehaye Nagaraya 5.0 Legend Edition poster, 29 November, 7.30 pm",
+    imageFit: "contain",
     note: "The Legend Edition back at Musaeus College, Colombo.",
     story: "The fifth night took the Legend Edition back to the Musaeus College Auditorium in Colombo, and sold out again.",
     photos: shots("5", "Musaeus College, Colombo", [1, 2]),

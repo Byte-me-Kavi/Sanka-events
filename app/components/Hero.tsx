@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { nightsInWords } from "../content";
-import City from "./City";
 import HeroSpotlight from "./HeroSpotlight";
 
 export default function Hero() {
@@ -41,7 +40,6 @@ export default function Hero() {
         <span className="hero-moon" />
       </div>
 
-      <City mode="hero" className="hero-city" />
 
       <HeroSpotlight />
 

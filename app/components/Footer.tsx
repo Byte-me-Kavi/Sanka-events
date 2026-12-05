@@ -11,9 +11,11 @@ export default function Footer() {
         <p>
           <Link href="/">Concerts</Link>
           <Link href="/services">Services</Link>
-          <a href={contact.facebookUrl} target="_blank" rel="noopener">
-            Facebook
-          </a>
+          {contact.facebookUrl.length > "https://www.facebook.com/".length && (
+            <a href={contact.facebookUrl} target="_blank" rel="noopener">
+              Facebook
+            </a>
+          )}
           <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener">
             WhatsApp
           </a>

@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SANKA website (Snehaye Nagaraya)
 
-## Getting Started
+Next.js 16 (App Router) site for SANKA: the concert story, services, enquiry form, and a private admin area for ticket and budget reporting.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build; run this before every deploy
+npm start        # serve the production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where to edit content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Almost everything that changes lives in [app/content.ts](app/content.ts):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `contact`: phone, WhatsApp number (digits only, with country code), email, Facebook page.
+- `editions`: one entry per concert (date, venue, lineup, poster, story, photos).
+- `voices`: the artists shown on the home page.
+- `services`: the services list.
 
-## Learn More
+Photos go in `public/images/nights/<night>/NN.jpg`. Add the file, then list it in the `shots()` call for that night.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Name | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | The live domain, e.g. `https://sanka.lk`. Used for the sitemap, share previews and structured data. If unset on Vercel, the Vercel production URL is used. |
+| Supabase keys | Needed only for `/admin`. See `lib/supabase` and `supabase/migrations`. Never commit them; set them in Vercel project settings. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploying (Vercel)
 
-## Deploy on Vercel
+1. Push to the GitHub repo; Vercel builds each push.
+2. Set the environment variables above in Project Settings.
+3. Add the custom domain in Project Settings, then set `NEXT_PUBLIC_SITE_URL` to it and redeploy.
+4. Submit `https://<domain>/sitemap.xml` in Google Search Console.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Built in
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `/sitemap.xml`, `/robots.txt` (blocks `/admin`), canonical link, Open Graph share image, JSON-LD for the organisation and every concert.
+- Floating WhatsApp button on public pages; the enquiry form opens WhatsApp or email with the details prefilled.
+- Security headers on every page; stricter ones on `/admin`.
+- Custom 404 and error pages.
+- Images served as AVIF/WebP with a 30-day cache.

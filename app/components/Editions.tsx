@@ -5,7 +5,6 @@ import { motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotio
 import Image from "next/image";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { cutout, editions, voices, type Edition } from "../content";
-import City from "./City";
 import HoverColor from "./HoverColor";
 import LightField from "./LightField";
 import Lightbox, { GRID, type LightboxItem } from "./Lightbox";
@@ -103,7 +102,12 @@ function Chapter({
       aria-labelledby={`night-${e.id}-title`}
     >
       <div className="chapter-media">
-        {e.image ? (
+        {e.image && e.imageFit === "contain" ? (
+          <>
+            <Image src={e.image} alt="" fill sizes="200px" className="chapter-media-backdrop" />
+            <Image src={e.image} alt={e.imageAlt ?? ""} fill sizes="(max-width: 820px) 92vw, 40vw" className="is-contain" />
+          </>
+        ) : e.image ? (
           <Image src={e.image} alt={e.imageAlt ?? ""} fill sizes="(max-width: 820px) 92vw, 40vw" />
         ) : (
           <EditionPoster e={e} />
@@ -257,7 +261,6 @@ export default function Editions() {
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const distance = useRef(0);
-  const pan = useRef(0);
   const [horizontal, setHorizontal] = useState(false);
   const horizontalRef = useRef(false);
   const [active, setActive] = useState(0);
@@ -272,7 +275,6 @@ export default function Editions() {
   const x = useMotionValue(0);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
-    pan.current = p;
     x.set(horizontalRef.current ? -p * distance.current : 0);
     const i = Math.round(p * (stops - 1));
     setActive((prev) => (prev === i ? prev : i));
@@ -348,8 +350,6 @@ export default function Editions() {
   return (
     <section className="walk" id="city" ref={section} aria-labelledby="walk-title">
       <div className="walk-sticky">
-        <City mode="walk" panRef={pan} className="walk-city" />
-
         <div className="walk-mbar" aria-hidden="true">
           <p>
             {mNight ? (

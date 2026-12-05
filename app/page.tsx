@@ -1,3 +1,4 @@
+import About from "./components/About";
 import Contact from "./components/Contact";
 import Editions from "./components/Editions";
 import Footer from "./components/Footer";
@@ -43,6 +44,7 @@ export default function Home() {
       <main>
         <Hero />
         <Marquee />
+        <About />
         <Editions />
         <Highlights />
         <Voices />

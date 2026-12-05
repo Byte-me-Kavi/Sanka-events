@@ -9,12 +9,14 @@ type NavLink = { href: string; label: string };
 
 // Concert sections live on the home page; services have their own page.
 const homeLinks: NavLink[] = [
+  { href: "#about", label: "About" },
   { href: "#city", label: "The city" },
   { href: "#highlights", label: "Highlights" },
   { href: "#voices", label: "Voices" },
   { href: "/services", label: "Services" },
 ];
 const servicesLinks: NavLink[] = [
+  { href: "/#about", label: "About" },
   { href: "/#city", label: "Concerts" },
   { href: "/#voices", label: "Voices" },
   { href: "/services", label: "Services" },
@@ -32,7 +34,7 @@ function NavA({ l, className, ...rest }: { l: NavLink; className?: string } & Re
   );
 }
 
-export default function Nav({ page = "home" }: { page?: "home" | "services" }) {
+export default function Nav({ page = "home" }: { page?: "home" | "services" | "other" }) {
   const links = page === "home" ? homeLinks : servicesLinks;
   const current = page === "services" ? "/services" : "";
   const [active, setActive] = useState("");
@@ -82,7 +84,7 @@ export default function Nav({ page = "home" }: { page?: "home" | "services" }) {
             return <NavA key={l.href} l={l} className={on ? "is-active" : undefined} aria-current={on ? "true" : undefined} />;
           })}
         </nav>
-        <a href="#contact" className="btn btn--gold nav-cta">
+        <a href={page === "other" ? "/#contact" : "#contact"} className="btn btn--gold nav-cta">
           Book SANKA
         </a>
         <button
@@ -99,7 +101,7 @@ export default function Nav({ page = "home" }: { page?: "home" | "services" }) {
 
       <div id="menu" className={`menu${open ? " is-open" : ""}`} inert={!open}>
         <nav aria-label="Menu">
-          {[...links, { href: "#contact", label: "Book SANKA" }].map((l, i) => (
+          {[...links, { href: page === "other" ? "/#contact" : "#contact", label: "Book SANKA" }].map((l, i) => (
             <NavA key={l.href} l={l} style={{ "--i": i } as React.CSSProperties} onClick={() => setOpen(false)} />
           ))}
         </nav>
